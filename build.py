@@ -1,4 +1,5 @@
 """Build the local, relocatable macOS application. Never install or open it."""
+import ast
 import base64
 import io
 import os
@@ -51,7 +52,14 @@ def bundle_python(resources):
     with zipfile.ZipFile(runtime / 'lib/python312.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(stdlib.rglob('*.py')):
             rel = path.relative_to(stdlib)
-            if rel.parts[0] not in {'site-packages', 'ensurepip', 'idlelib', 'tkinter', 'turtledemo', 'test'}:
+            if rel.parts[0] in {'site-packages', 'ensurepip', 'idlelib', 'tkinter', 'turtledemo', 'test'}:
+                continue
+            if path.name.startswith('_sysconfigdata_'):
+                # Keep ABI settings, not the builder's home, compiler flags or SDK paths.
+                config = ast.literal_eval(path.read_text().partition('build_time_vars =')[2].strip())
+                portable = {k: v for k, v in config.items() if '/' not in str(v)}
+                archive.writestr(rel.as_posix(), f'build_time_vars = {portable!r}\n')
+            else:
                 archive.write(path, rel.as_posix())
         for package, module in [('markdown-it-py', 'markdown_it'), ('mdurl', 'mdurl')]:
             dist = distribution(package)
@@ -62,8 +70,9 @@ def bundle_python(resources):
                     shutil.copyfile(dist.locate_file(entry), licenses / f'{package}-{entry.name}')
     # Fail the build rather than shipping a helper that silently imports from the build machine.
     subprocess.run([binary, '-I', '-S', '-B', '-c',
-                    ('import sys, pathlib, markdown_it, hashlib, subprocess, datetime, unicodedata; '
-                     'assert sys.exec_prefix == sys.prefix; '
+                    ('import sys, sysconfig, pathlib, markdown_it, hashlib, subprocess, datetime, unicodedata; '
+                     'assert sys.exec_prefix == sys.prefix == sysconfig.get_config_var("prefix"); '
+                     'assert sysconfig.get_config_var("SOABI") == sys.implementation.cache_tag + "-darwin"; '
                      'assert pathlib.Path(sys.prefix).resolve() == pathlib.Path(sys.executable).resolve().parents[1]; '
                      'assert markdown_it.MarkdownIt().render("Pickup").strip() == "<p>Pickup</p>"')], check=True)
 
