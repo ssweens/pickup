@@ -1,6 +1,6 @@
 # Pickup
 
-Find a **Pi**, **Codex**, or **Claude Code** conversation after a restart or a few days away. Search across all three tools, read the latest exchange, and copy the command to resume the session in its original working directory.
+Are you the kind of dev who has terminals, tabs, agents all over the place?  Good.  ADHD rulez and should be supported with better tools.  This is for you.  Find a **Pi**, **Codex**, or **Claude Code** conversation after a restart or a few days away. Search across all three tools, read the latest exchange, and copy the command to resume the session in its original working directory.
 
 Pickup reads local history. Browsing and search don’t start an agent, call a model, or require a Pi login.
 
