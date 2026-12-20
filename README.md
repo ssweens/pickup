@@ -12,9 +12,21 @@ Pickup reads local history. Browsing and search don’t start an agent, call a m
 
 ## Mac app
 
+### Install
+
+On an Apple silicon Mac with macOS 14 or later, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ssweens/pickup/main/install.sh | bash
+```
+
+The [installer](install.sh) downloads the latest release, checks its SHA-256 checksum and code signature, and installs it in `/Applications`. To update, quit Pickup, stop its MCP server, and run the same command again. To install elsewhere, set `PICKUP_INSTALL_DIR` before running the command.
+
+Prefer a manual install? [Download the latest Mac release](https://github.com/ssweens/pickup/releases/latest). The app is ad-hoc signed, not notarized by Apple.
+
 ### Build and install
 
-The app targets Apple silicon Macs running macOS 14 or later. You need the Xcode Command Line Tools, [uv](https://docs.astral.sh/uv/), a uv-managed Python 3.12 runtime, and a build environment with Pillow, `markdown-it-py`, and `mdurl`.
+To build from source, you need the Xcode Command Line Tools, [uv](https://docs.astral.sh/uv/), a uv-managed Python 3.12 runtime, and a build environment with Pillow, `markdown-it-py`, and `mdurl`.
 
 From the repository root:
 
